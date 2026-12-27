@@ -1,0 +1,131 @@
+.island {
+  --island: #121212;
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: 100;
+  width: 580px;
+  height: 150px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.island.open {
+  pointer-events: auto;
+}
+.trigger {
+  position: absolute;
+  top: 0;
+  left: 190px;
+  width: 200px;
+  height: 34px;
+  pointer-events: auto;
+}
+
+.bar {
+  position: absolute;
+  top: 10px;
+  left: 234px;
+  width: 112px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--island);
+  transition: opacity 0.2s;
+}
+.goo {
+  position: absolute;
+  inset: 0;
+}
+
+.shape {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 30px;
+  opacity: 0;
+  /* closed: everything sits at the top centre */
+  transform: translate(-50%, -20px) scale(0.4);
+  transition:
+    transform 0.45s cubic-bezier(0.3, 1.25, 0.5, 1),
+    width 0.35s,
+    height 0.35s,
+    opacity 0.2s;
+}
+.shape.main {
+  width: 120px;
+  height: 56px;
+}
+.goo .shape {
+  background: var(--island);
+}
+
+.open .shape {
+  opacity: 1;
+  transform: translate(calc(-50% + var(--x)), calc(var(--y) - 50%));
+}
+.open .bar {
+  opacity: 0;
+}
+
+.item {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.face {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.item:hover,
+.item:focus-visible {
+  background: #3a3a46;
+  outline: none;
+}
+.item.current {
+  background: #6d4ae8;
+}
+.item svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  padding: 5px 12px;
+  border-radius: 14px;
+  background: var(--island);
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.open .item:hover .tip,
+.item:focus-visible .tip {
+  opacity: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+  .island {
+    --island: #2a2a34;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shape {
+    transition: none;
+  }
+}

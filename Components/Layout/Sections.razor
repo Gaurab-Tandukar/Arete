@@ -1,0 +1,19 @@
+@page "/students"
+@page "/academics"
+@page "/marks"
+@page "/reports"
+@page "/search"
+@page "/settings"
+@inject NavigationManager Nav
+
+<h1 style="text-transform: capitalize">@Name</h1>
+
+@if (Name == "settings")
+{
+    <button type="button" class="btn btn-danger" @onclick="Logout">Logout</button>
+}
+
+@code {
+    string Name => Nav.ToBaseRelativePath(Nav.Uri);
+    void Logout() => Nav.NavigateTo("/login", replace: true);
+}

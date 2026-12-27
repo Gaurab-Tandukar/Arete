@@ -1,0 +1,35 @@
+@page "/"
+@page "/login"
+@layout EmptyLayout
+@inject NavigationManager Nav
+
+<div class="login @(skipIntro ? "quick" : "")">
+    <img src="Assets/logo_2.svg" alt="Arete logo" />
+    @* <h1>Arete</h1> *@
+
+    <form class="fields" @onsubmit="SignIn">
+        <p>Sign in to continue</p>
+        <input placeholder="Username" @bind="username" />
+        <input type="password" placeholder="Password or PIN" @bind="password" />
+        <button type="submit">Sign in</button>
+        <small>@error</small>
+    </form>
+</div>
+
+@code {
+    string username = "", password = "", error = "";
+    bool skipIntro;
+
+    protected override void OnInitialized() =>
+        skipIntro = Nav.ToBaseRelativePath(Nav.Uri).StartsWith("login");
+
+    void SignIn()
+    {
+        if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+        {
+            error = "Fill in both fields.";
+            return;
+        }
+        Nav.NavigateTo("/home", replace: true);
+    }
+}

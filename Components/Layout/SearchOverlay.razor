@@ -1,0 +1,56 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@if (open)
+{
+    <div class="scrim" @onclick="Close">
+        <div class="panel" role="dialog" aria-label="Search" @onclick:stopPropagation="true">
+            <input @ref="box" @bind="query" @bind:event="oninput" @onkeydown="Keys"
+                   placeholder="Search students, modules, etc." />
+            <p>@(query == "" ? "Type a name, student ID or programme" : "No results yet")</p>
+        </div>
+    </div>
+}
+
+@code {
+    bool open, focus;
+    string query = "";
+    ElementReference box;
+    DotNetObjectReference<SearchOverlay>? me;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            me = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("areteSearch.start", me);
+        }
+        if (focus)
+        {
+            focus = false;
+            await box.FocusAsync();
+        }
+    }
+
+    [JSInvokable]
+    public void Toggle()
+    {
+        open = !open;
+        focus = open;
+        query = "";
+        StateHasChanged();
+    }
+
+    void Close() => open = false;
+
+    void Keys(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") Close();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await JS.InvokeVoidAsync("areteSearch.stop");
+        me?.Dispose();
+    }
+}
