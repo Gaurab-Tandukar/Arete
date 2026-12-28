@@ -1,0 +1,113 @@
+﻿@page "/students"
+@using Arete.Models
+@using Arete.Controller
+@inject StudentController Controller
+
+<h1>Students</h1>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <input class="form-control w-auto" type="number" placeholder="ID" @bind="form.StudentID" disabled="@editing" />
+    <input class="form-control w-auto" placeholder="First name" @bind="form.FirstName" />
+    <input class="form-control w-auto" placeholder="Last name" @bind="form.LastName" />
+    <input class="form-control w-auto" placeholder="Email" @bind="form.Email" />
+    <input class="form-control w-auto" placeholder="Phone" @bind="form.PhoneNumber" />
+    <button class="btn btn-primary" @onclick="Save">@(editing ? "Update" : "Add")</button>
+    <button class="btn btn-secondary" @onclick="Clear">Clear</button>
+</div>
+
+<div class="d-flex gap-2 mb-3">
+    <input class="form-control w-auto" type="number" placeholder="Search by ID" @bind="searchId" />
+    <button class="btn btn-info" @onclick="Search">Search</button>
+</div>
+
+<p class="text-danger">@message</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Controller.GetStudents())
+        {
+            <tr @key="s">
+                <td>@s.StudentID</td>
+                <td>@s.FirstName @s.LastName</td>
+                <td>@s.Email</td>
+                <td>@s.PhoneNumber</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" @onclick="() => Edit(s)">Edit</button>
+                    <button class="btn btn-sm btn-danger" @onclick="() => Delete(s.StudentID)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    StudentModel form = new();
+    bool editing;
+    int searchId;
+    string message = "";
+
+    void Save()
+    {
+        message = "";
+        if (form.StudentID <= 0 || string.IsNullOrWhiteSpace(form.FirstName))
+            message = "Enter an ID and a first name.";
+        else if (editing)
+        {
+            Controller.UpdateStudent(form.StudentID, form);
+            Clear();
+        }
+        else if (Controller.SearchStudent(form.StudentID) != null)
+            message = "That ID already exists.";
+        else
+        {
+            Controller.AddStudent(form);
+            Clear();
+        }
+    }
+
+    void Edit(StudentModel s)
+    {
+        editing = true;
+        message = "";
+        form = new()
+        {
+            StudentID = s.StudentID,
+            FirstName = s.FirstName,
+            LastName = s.LastName,
+            Email = s.Email,
+            PhoneNumber = s.PhoneNumber,
+            DateOfBirth = s.DateOfBirth,
+            Address = s.Address,
+            IsActive = s.IsActive
+        };
+    }
+
+    void Search()
+    {
+        var found = Controller.SearchStudent(searchId);
+        if (found == null) message = "No student with that ID.";
+        else Edit(found);
+    }
+
+    void Delete(int id)
+    {
+        Controller.RemoveStudent(id);
+        Clear();
+    }
+
+    void Clear()
+    {
+        form = new();
+        editing = false;
+        message = "";
+    }
+}

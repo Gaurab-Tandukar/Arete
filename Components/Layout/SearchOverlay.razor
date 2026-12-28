@@ -50,7 +50,18 @@
 
     public async ValueTask DisposeAsync()
     {
-        await JS.InvokeVoidAsync("areteSearch.stop");
-        me?.Dispose();
+        try
+        {
+            await JS.InvokeVoidAsync("areteSearch.stop");
+        }
+        catch (JSDisconnectedException)
+        {
+            // The WebView can be disconnected before component disposal finishes.
+        }
+        finally
+        {
+            me?.Dispose();
+            me = null;
+        }
     }
 }
