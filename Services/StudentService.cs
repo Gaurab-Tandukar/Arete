@@ -1,10 +1,9 @@
 using Arete.Models;
-
-namespace Arete.Controller
+namespace Arete.Services
 {
-    public class StudentController
+    public class StudentService
     {
-        List<StudentModel> studentList = new List<StudentModel>();
+        private List<StudentModel> studentList = new List<StudentModel>();
 
         public List<StudentModel> GetStudents() => studentList;
 

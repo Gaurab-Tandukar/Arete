@@ -1,7 +1,8 @@
 ﻿@page "/students"
 @using Arete.Models
-@using Arete.Controller
-@inject StudentController Controller
+@using Arete.Services
+@using Arete.Constants
+@inject StudentService Service
 
 <h1>Students</h1>
 
@@ -11,6 +12,26 @@
     <input class="form-control w-auto" placeholder="Last name" @bind="form.LastName" />
     <input class="form-control w-auto" placeholder="Email" @bind="form.Email" />
     <input class="form-control w-auto" placeholder="Phone" @bind="form.PhoneNumber" />
+    <select @bind="form.Programme" class="form-select">
+        <option value="">Select Programme</option>
+        @foreach (var p in Programmes.All)
+        {
+            <option value="@p">@p</option>
+        }
+    </select>
+    <select @bind="form.Semester" class="form-select">
+        <option value="">Semester</option>
+        @foreach (var s in Semesters.All)
+        {
+            <option value="@s">@s</option>
+        }
+    </select>
+    <input class="form-control w-auto" type="date" @bind="form.DateOfBirth" />
+    <input class="form-control w-auto" placeholder="Address" @bind="form.Address" />
+    <input class="form-control w-auto" placeholder="Class" @bind="form.Class" />
+    <label class="form-check-label">
+        <input class="form-check-input" type="checkbox" @bind="form.IsActive" /> Active
+    </label>
     <button class="btn btn-primary" @onclick="Save">@(editing ? "Update" : "Add")</button>
     <button class="btn btn-secondary" @onclick="Clear">Clear</button>
 </div>
@@ -29,17 +50,22 @@
             <th>Name</th>
             <th>Email</th>
             <th>Phone</th>
+            <th>Programme</th>
+            <th>Semester</th>
             <th>Actions</th>
         </tr>
     </thead>
     <tbody>
-        @foreach (var s in Controller.GetStudents())
+        @foreach (var s in Service.GetStudents())
         {
             <tr @key="s">
                 <td>@s.StudentID</td>
                 <td>@s.FirstName @s.LastName</td>
                 <td>@s.Email</td>
                 <td>@s.PhoneNumber</td>
+                <td>@s.Programme</td>
+                <td>@s.Semester</td>
+
                 <td>
                     <button class="btn btn-sm btn-warning" @onclick="() => Edit(s)">Edit</button>
                     <button class="btn btn-sm btn-danger" @onclick="() => Delete(s.StudentID)">Delete</button>
@@ -62,14 +88,14 @@
             message = "Enter an ID and a first name.";
         else if (editing)
         {
-            Controller.UpdateStudent(form.StudentID, form);
+            Service.UpdateStudent(form.StudentID, form);
             Clear();
         }
-        else if (Controller.SearchStudent(form.StudentID) != null)
+        else if (Service.SearchStudent(form.StudentID) != null)
             message = "That ID already exists.";
         else
         {
-            Controller.AddStudent(form);
+            Service.AddStudent(form);
             Clear();
         }
     }
@@ -87,20 +113,23 @@
             PhoneNumber = s.PhoneNumber,
             DateOfBirth = s.DateOfBirth,
             Address = s.Address,
-            IsActive = s.IsActive
+            IsActive = s.IsActive,
+            Programme = s.Programme,
+            Semester = s.Semester,
+            Class = s.Class
         };
     }
 
     void Search()
     {
-        var found = Controller.SearchStudent(searchId);
-        if (found == null) message = "No student with that ID.";
+        var found = Service.SearchStudent(searchId);
+        if (found is null) message = "No student with that ID.";
         else Edit(found);
     }
 
     void Delete(int id)
     {
-        Controller.RemoveStudent(id);
+        Service.RemoveStudent(id);
         Clear();
     }
 

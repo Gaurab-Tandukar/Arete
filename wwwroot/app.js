@@ -1,3 +1,5 @@
+// script to handle ctrl+k to open search modal
+
 window.areteSearch = {
   start(ref) {
     this.stop();
