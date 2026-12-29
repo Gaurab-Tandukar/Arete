@@ -1,142 +1,411 @@
 ﻿@page "/students"
 @using Arete.Models
 @using Arete.Services
-@using Arete.Constants
 @inject StudentService Service
 
-<h1>Students</h1>
+<div class="students-page" @onkeydown="HandlePageKeyDown">
+    @if (openSortColumn is not null)
+    {
+        <div class="menu-backdrop" @onclick="CloseSortMenu" aria-hidden="true"></div>
+    }
 
-<div class="d-flex flex-wrap gap-2 mb-3">
-    <input class="form-control w-auto" type="number" placeholder="ID" @bind="form.StudentID" disabled="@editing" />
-    <input class="form-control w-auto" placeholder="First name" @bind="form.FirstName" />
-    <input class="form-control w-auto" placeholder="Last name" @bind="form.LastName" />
-    <input class="form-control w-auto" placeholder="Email" @bind="form.Email" />
-    <input class="form-control w-auto" placeholder="Phone" @bind="form.PhoneNumber" />
-    <select @bind="form.Programme" class="form-select">
-        <option value="">Select Programme</option>
-        @foreach (var p in Programmes.All)
-        {
-            <option value="@p">@p</option>
-        }
-    </select>
-    <select @bind="form.Semester" class="form-select">
-        <option value="">Semester</option>
-        @foreach (var s in Semesters.All)
-        {
-            <option value="@s">@s</option>
-        }
-    </select>
-    <input class="form-control w-auto" type="date" @bind="form.DateOfBirth" />
-    <input class="form-control w-auto" placeholder="Address" @bind="form.Address" />
-    <input class="form-control w-auto" placeholder="Class" @bind="form.Class" />
-    <label class="form-check-label">
-        <input class="form-check-input" type="checkbox" @bind="form.IsActive" /> Active
-    </label>
-    <button class="btn btn-primary" @onclick="Save">@(editing ? "Update" : "Add")</button>
-    <button class="btn btn-secondary" @onclick="Clear">Clear</button>
+    <header class="page-header">
+        <div>
+            <h1>Students</h1>
+            <p class="page-subtitle">Register, search and manage records</p>
+        </div>
+
+        <button type="button" class="add-student-btn" @onclick="OpenAddModal">
+            <span aria-hidden="true">+</span> Add student
+        </button>
+    </header>
+
+    <div class="workspace-grid">
+        <section class="list-column" aria-label="Students directory">
+            <div class="search-bar">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="M20 20l-3.5-3.5" />
+                </svg>
+                <input type="search"
+                       class="search-input"
+                       placeholder="Search by name, student ID or programme"
+                       aria-label="Search by name, student ID or programme" />
+                <button type="button" class="filter-icon-btn" aria-label="Filter options">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 6h16M7 12h10M10 18h4" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="table-card">
+                <div class="table-scroll">
+                    <table class="students-table">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <div class="th-menu-anchor">
+                                        <button type="button"
+                                                class="th-sort-btn @(IsColumnActive("student") ? "active" : "")"
+                                                aria-haspopup="menu"
+                                                aria-expanded="@(openSortColumn == "student")"
+                                                @onclick='() => ToggleSortMenu("student")'>
+                                            <span>STUDENT</span>
+                                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M4.5 6.5L8 10l3.5-3.5" />
+                                            </svg>
+                                        </button>
+                                        <StudentSortMenu IsOpen='@(openSortColumn == "student")'
+                                                         SelectedDirection="@GetColumnDirection("student")"
+                                                         OnSelect='dir => SelectSortDirection("student", dir)' />
+                                    </div>
+                                </th>
+                                <th>
+                                    <div class="th-menu-anchor">
+                                        <button type="button"
+                                                class="th-sort-btn @(IsColumnActive("id") ? "active" : "")"
+                                                aria-haspopup="menu"
+                                                aria-expanded="@(openSortColumn == "id")"
+                                                @onclick='() => ToggleSortMenu("id")'>
+                                            <span>STUDENT ID</span>
+                                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M4.5 6.5L8 10l3.5-3.5" />
+                                            </svg>
+                                        </button>
+                                        <StudentSortMenu IsOpen='@(openSortColumn == "id")'
+                                                         SelectedDirection="@GetColumnDirection("id")"
+                                                         OnSelect='dir => SelectSortDirection("id", dir)' />
+                                    </div>
+                                </th>
+                                <th>
+                                    <div class="th-menu-anchor">
+                                        <button type="button"
+                                                class="th-sort-btn @(IsColumnActive("programme") ? "active" : "")"
+                                                aria-haspopup="menu"
+                                                aria-expanded="@(openSortColumn == "programme")"
+                                                @onclick='() => ToggleSortMenu("programme")'>
+                                            <span>PROGRAMME</span>
+                                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M4.5 6.5L8 10l3.5-3.5" />
+                                            </svg>
+                                        </button>
+                                        <StudentSortMenu IsOpen='@(openSortColumn == "programme")'
+                                                         SelectedDirection="@GetColumnDirection("programme")"
+                                                         OnSelect='dir => SelectSortDirection("programme", dir)' />
+                                    </div>
+                                </th>
+                                <th>
+                                    <div class="th-menu-anchor">
+                                        <button type="button"
+                                                class="th-sort-btn @(IsColumnActive("semester") ? "active" : "")"
+                                                aria-haspopup="menu"
+                                                aria-expanded="@(openSortColumn == "semester")"
+                                                @onclick='() => ToggleSortMenu("semester")'>
+                                            <span>SEMESTER</span>
+                                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M4.5 6.5L8 10l3.5-3.5" />
+                                            </svg>
+                                        </button>
+                                        <StudentSortMenu IsOpen='@(openSortColumn == "semester")'
+                                                         SelectedDirection="@GetColumnDirection("semester")"
+                                                         OnSelect='dir => SelectSortDirection("semester", dir)' />
+                                    </div>
+                                </th>
+                                <th>
+                                    <span class="th-label">ACTIONS</span>
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @if (students.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="5" class="table-empty">
+                                        No students registered yet. Click <strong>+ Add student</strong> to add one.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var student in students)
+                                {
+                                    var isSelected = selectedStudent?.StudentID == student.StudentID;
+                                    <tr @key="student.StudentID"
+                                        class="student-row @(isSelected ? "selected" : "")"
+                                        @onclick="() => SelectStudent(student)">
+                                        <td>
+                                            <div class="student-cell">
+                                                <StudentAvatar FirstName="@student.FirstName"
+                                                               LastName="@student.LastName"
+                                                               IsHighlighted="@isSelected"
+                                                               Size="sm" />
+                                                <span class="student-name">@student.FirstName @student.LastName</span>
+                                            </div>
+                                        </td>
+                                        <td class="muted-cell">@StudentService.FormatStudentId(student.StudentID)</td>
+                                        <td>@student.Programme</td>
+                                        <td>@student.Semester</td>
+                                        <td>
+                                            <div class="status-cell">
+                                                <button type="button"
+                                                        role="switch"
+                                                        aria-checked="@student.IsActive"
+                                                        aria-label="@($"Toggle active status for {student.FirstName} {student.LastName}")"
+                                                        class="status-toggle @(student.IsActive ? "on" : "")"
+                                                        @onclick="() => ToggleActive(student)"
+                                                        @onclick:stopPropagation="true">
+                                                    <span class="toggle-knob"></span>
+                                                </button>
+                                                <span class="status-text @(student.IsActive ? "active" : "")">
+                                                    @(student.IsActive ? "Active" : "Inactive")
+                                                </span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-footer">
+                    <span class="showing-text">
+                        @(students.Count == 0
+                            ? "Showing 0 students"
+                            : $"Showing 1–{students.Count} of {students.Count} students")
+                    </span>
+
+                    <nav class="pagination" aria-label="Pagination">
+                        <button type="button"
+                                class="page-btn"
+                                aria-label="Previous page"
+                                @onclick="() => SetDisplayPage(Math.Max(1, displayPage - 1))">
+                            ‹
+                        </button>
+                        @for (int pageNum = 1; pageNum <= 5; pageNum++)
+                        {
+                            var targetPage = pageNum;
+                            <button type="button"
+                                    class="page-btn @(displayPage == targetPage ? "active" : "")"
+                                    aria-current="@(displayPage == targetPage ? "page" : null)"
+                                    @onclick="() => SetDisplayPage(targetPage)">
+                                @targetPage
+                            </button>
+                        }
+                        <button type="button"
+                                class="page-btn"
+                                aria-label="Next page"
+                                @onclick="() => SetDisplayPage(Math.Min(5, displayPage + 1))">
+                            ›
+                        </button>
+                    </nav>
+                </div>
+            </div>
+        </section>
+
+        <StudentEditPanel SelectedStudent="@selectedStudent"
+                          Form="@editForm"
+                          ErrorMessage="@editError"
+                          StatusMessage="@editStatus"
+                          OnSave="SaveEdit"
+                          OnCancel="CancelEdit"
+                          OnDelete="DeleteSelected" />
+    </div>
+
+    <AddStudentModal @ref="addModal"
+                     NextStudentId="@Service.GetNextStudentId()"
+                     OnRegister="RegisterStudent" />
 </div>
-
-<div class="d-flex gap-2 mb-3">
-    <input class="form-control w-auto" type="number" placeholder="Search by ID" @bind="searchId" />
-    <button class="btn btn-info" @onclick="Search">Search</button>
-</div>
-
-<p class="text-danger">@message</p>
-
-<table class="table">
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Programme</th>
-            <th>Semester</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var s in Service.GetStudents())
-        {
-            <tr @key="s">
-                <td>@s.StudentID</td>
-                <td>@s.FirstName @s.LastName</td>
-                <td>@s.Email</td>
-                <td>@s.PhoneNumber</td>
-                <td>@s.Programme</td>
-                <td>@s.Semester</td>
-
-                <td>
-                    <button class="btn btn-sm btn-warning" @onclick="() => Edit(s)">Edit</button>
-                    <button class="btn btn-sm btn-danger" @onclick="() => Delete(s.StudentID)">Delete</button>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
 
 @code {
-    StudentModel form = new();
-    bool editing;
-    int searchId;
-    string message = "";
+    AddStudentModal? addModal;
+    List<StudentModel> students = new();
+    StudentModel? selectedStudent;
+    StudentModel editForm = new();
+    string editError = "";
+    string editStatus = "";
 
-    void Save()
+    string? openSortColumn;
+    string activeSortColumn = "student";
+    readonly Dictionary<string, string> sortDirections = new()
     {
-        message = "";
-        if (form.StudentID <= 0 || string.IsNullOrWhiteSpace(form.FirstName))
-            message = "Enter an ID and a first name.";
-        else if (editing)
+        ["student"] = "asc",
+        ["id"] = "asc",
+        ["programme"] = "asc",
+        ["semester"] = "asc"
+    };
+
+    int displayPage = 1;
+
+    protected override void OnInitialized()
+    {
+        RefreshStudents();
+        if (students.Count > 0)
         {
-            Service.UpdateStudent(form.StudentID, form);
-            Clear();
-        }
-        else if (Service.SearchStudent(form.StudentID) != null)
-            message = "That ID already exists.";
-        else
-        {
-            Service.AddStudent(form);
-            Clear();
+            SelectStudent(students[0]);
         }
     }
 
-    void Edit(StudentModel s)
+    void RefreshStudents()
     {
-        editing = true;
-        message = "";
-        form = new()
+        students = Service.GetStudents().ToList();
+    }
+
+    void SelectStudent(StudentModel student)
+    {
+        selectedStudent = student;
+        editForm = CloneStudent(student);
+        editError = "";
+        editStatus = "";
+    }
+
+    void ToggleActive(StudentModel student)
+    {
+        var updated = CloneStudent(student);
+        updated.IsActive = !student.IsActive;
+        Service.UpdateStudent(student.StudentID, updated);
+        RefreshStudents();
+
+        if (selectedStudent?.StudentID == student.StudentID)
         {
-            StudentID = s.StudentID,
-            FirstName = s.FirstName,
-            LastName = s.LastName,
-            Email = s.Email,
-            PhoneNumber = s.PhoneNumber,
-            DateOfBirth = s.DateOfBirth,
-            Address = s.Address,
-            IsActive = s.IsActive,
-            Programme = s.Programme,
-            Semester = s.Semester,
-            Class = s.Class
+            selectedStudent = updated;
+            editForm.IsActive = updated.IsActive;
+        }
+    }
+
+    void SaveEdit()
+    {
+        if (selectedStudent is null) return;
+
+        editError = "";
+        editStatus = "";
+
+        if (string.IsNullOrWhiteSpace(editForm.FirstName) ||
+            string.IsNullOrWhiteSpace(editForm.LastName) ||
+            string.IsNullOrWhiteSpace(editForm.Email) ||
+            string.IsNullOrWhiteSpace(editForm.Programme) ||
+            string.IsNullOrWhiteSpace(editForm.Semester))
+        {
+            editError = "First name, last name, email, programme and semester are required.";
+            return;
+        }
+
+        var updated = new StudentModel
+        {
+            StudentID = selectedStudent.StudentID,
+            FirstName = editForm.FirstName.Trim(),
+            LastName = editForm.LastName.Trim(),
+            Email = editForm.Email.Trim(),
+            PhoneNumber = editForm.PhoneNumber.Trim(),
+            DateOfBirth = selectedStudent.DateOfBirth,
+            Address = selectedStudent.Address,
+            IsActive = editForm.IsActive,
+            Programme = editForm.Programme,
+            Semester = editForm.Semester,
+            Class = editForm.Class
         };
+
+        Service.UpdateStudent(selectedStudent.StudentID, updated);
+        RefreshStudents();
+        selectedStudent = updated;
+        editForm = CloneStudent(updated);
+        editStatus = "Changes saved.";
     }
 
-    void Search()
+    void CancelEdit()
     {
-        var found = Service.SearchStudent(searchId);
-        if (found is null) message = "No student with that ID.";
-        else Edit(found);
+        if (selectedStudent is null) return;
+        editForm = CloneStudent(selectedStudent);
+        editError = "";
+        editStatus = "";
     }
 
-    void Delete(int id)
+    void DeleteSelected()
     {
-        Service.RemoveStudent(id);
-        Clear();
+        if (selectedStudent is null) return;
+
+        int previousIndex = students.FindIndex(s => s.StudentID == selectedStudent.StudentID);
+        Service.RemoveStudent(selectedStudent.StudentID);
+        RefreshStudents();
+
+        if (students.Count == 0)
+        {
+            selectedStudent = null;
+            editForm = new();
+            editError = "";
+            editStatus = "";
+            return;
+        }
+
+        int nextIndex = Math.Clamp(previousIndex, 0, students.Count - 1);
+        SelectStudent(students[nextIndex]);
     }
 
-    void Clear()
+    async Task OpenAddModal()
     {
-        form = new();
-        editing = false;
-        message = "";
+        CloseSortMenu();
+        if (addModal is not null)
+        {
+            await addModal.OpenAsync();
+        }
     }
+
+    void RegisterStudent(StudentModel created)
+    {
+        Service.AddStudent(created);
+        RefreshStudents();
+        SelectStudent(created);
+    }
+
+    void ToggleSortMenu(string column)
+    {
+        openSortColumn = openSortColumn == column ? null : column;
+    }
+
+    void CloseSortMenu()
+    {
+        openSortColumn = null;
+    }
+
+    void SelectSortDirection(string column, string direction)
+    {
+        activeSortColumn = column;
+        sortDirections[column] = direction;
+        openSortColumn = null;
+    }
+
+    bool IsColumnActive(string column) =>
+        openSortColumn == column || activeSortColumn == column;
+
+    string GetColumnDirection(string column) =>
+        sortDirections.TryGetValue(column, out var dir) ? dir : "asc";
+
+    void SetDisplayPage(int page)
+    {
+        displayPage = page;
+    }
+
+    void HandlePageKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape" && openSortColumn is not null)
+        {
+            openSortColumn = null;
+        }
+    }
+
+    static StudentModel CloneStudent(StudentModel s) => new()
+    {
+        StudentID = s.StudentID,
+        FirstName = s.FirstName,
+        LastName = s.LastName,
+        Email = s.Email,
+        PhoneNumber = s.PhoneNumber,
+        DateOfBirth = s.DateOfBirth,
+        Address = s.Address,
+        IsActive = s.IsActive,
+        Programme = s.Programme,
+        Semester = s.Semester,
+        Class = s.Class
+    };
 }

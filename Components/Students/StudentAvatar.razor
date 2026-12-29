@@ -1,0 +1,21 @@
+<div class="avatar @(Size == "lg" ? "lg" : "sm") @(IsHighlighted ? "active" : "")" aria-hidden="true">
+    @Initials
+</div>
+
+@code {
+    [Parameter] public string FirstName { get; set; } = "";
+    [Parameter] public string LastName { get; set; } = "";
+    [Parameter] public bool IsHighlighted { get; set; }
+    [Parameter] public string Size { get; set; } = "sm";
+
+    string Initials
+    {
+        get
+        {
+            var first = string.IsNullOrWhiteSpace(FirstName) ? "" : FirstName.Trim()[..1].ToUpperInvariant();
+            var last = string.IsNullOrWhiteSpace(LastName) ? "" : LastName.Trim()[..1].ToUpperInvariant();
+            var combined = $"{first}{last}";
+            return string.IsNullOrEmpty(combined) ? "?" : combined;
+        }
+    }
+}
