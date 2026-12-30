@@ -3,8 +3,8 @@
   place-items: center;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #eff0f3;
-  color: #4b5563;
+  background: var(--control-bg);
+  color: var(--text-secondary);
   font-weight: 600;
   letter-spacing: 0.02em;
   user-select: none;
@@ -24,6 +24,6 @@
 }
 
 .avatar.active {
-  background: #6342e8;
-  color: #ffffff;
+  background: var(--brand);
+  color: var(--on-brand);
 }

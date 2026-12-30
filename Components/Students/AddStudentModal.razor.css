@@ -15,7 +15,7 @@
 .student-dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgba(15, 15, 22, 0.44);
+  background: var(--scrim);
   backdrop-filter: blur(3px);
 }
 
@@ -24,11 +24,12 @@
 }
 
 .modal-card {
-  background: #ffffff;
-  color: #18181b;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text);
   border-radius: 26px;
   padding: 28px 32px 24px;
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+  box-shadow: var(--shadow-modal);
   box-sizing: border-box;
 }
 
@@ -44,14 +45,14 @@
   margin: 0;
   font-size: 21px;
   font-weight: 700;
-  color: #18181b;
+  color: var(--text);
   letter-spacing: -0.02em;
 }
 
 .modal-subtitle {
   margin: 4px 0 0;
   font-size: 13px;
-  color: #8e8e93;
+  color: var(--text-placeholder);
 }
 
 .close-btn {
@@ -59,8 +60,8 @@
   height: 34px;
   border-radius: 50%;
   border: 0;
-  background: #f1f1f4;
-  color: #3f3f46;
+  background: var(--control-bg);
+  color: var(--text-secondary);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -69,7 +70,7 @@
 }
 
 .close-btn:hover {
-  background: #e4e4e9;
+  background: var(--control-hover);
 }
 
 .close-btn svg {
@@ -100,9 +101,9 @@
   width: 124px;
   height: 124px;
   border-radius: 50%;
-  background: #f5f3ff;
-  border: 1.5px dashed #a78bfa;
-  color: #7c5dfa;
+  background: var(--brand-soft);
+  border: 1.5px dashed var(--brand-focus);
+  color: var(--brand-text);
   display: grid;
   place-items: center;
   margin-bottom: 14px;
@@ -116,12 +117,12 @@
 .photo-title {
   font-size: 13.5px;
   font-weight: 600;
-  color: #18181b;
+  color: var(--text);
 }
 
 .photo-hint {
   font-size: 11.5px;
-  color: #8e8e93;
+  color: var(--text-placeholder);
   margin: 3px 0 14px;
 }
 
@@ -129,8 +130,8 @@
   border: 0;
   border-radius: 999px;
   padding: 9px 18px;
-  background: #f3efff;
-  color: #6342e8;
+  background: var(--brand-soft);
+  color: var(--brand-text);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -138,14 +139,14 @@
 }
 
 .upload-pill:hover {
-  background: #e8e1fe;
+  background: var(--brand-soft-hover);
 }
 
 .vertical-divider {
   width: 1px;
   height: 100%;
   min-height: 250px;
-  background: #ececf0;
+  background: var(--divider);
 }
 
 .fields-pane {
@@ -170,12 +171,12 @@
 .field span {
   font-size: 12px;
   font-weight: 500;
-  color: #52525b;
+  color: var(--text-secondary);
 }
 
 .field em {
   font-style: normal;
-  color: #7c5dfa;
+  color: var(--brand-text);
 }
 
 .field input,
@@ -185,23 +186,23 @@
   height: 40px;
   padding: 0 14px;
   border-radius: 12px;
-  border: 1.5px solid transparent;
-  background: #f3f3f6;
-  color: #18181b;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--input-bg);
+  color: var(--text);
   font-size: 13.5px;
   outline: none;
   transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .field input::placeholder {
-  color: #a1a1aa;
+  color: var(--text-placeholder);
 }
 
 .field input:focus,
 .field select:focus {
-  background: #ffffff;
-  border-color: #7c5dfa;
-  box-shadow: 0 0 0 3px rgba(99, 66, 232, 0.12);
+  background: var(--input-focus);
+  border-color: var(--brand-focus);
+  box-shadow: 0 0 0 3px var(--brand-ring);
 }
 
 .select-wrap {
@@ -221,8 +222,8 @@
   top: 50%;
   width: 7px;
   height: 7px;
-  border-right: 1.7px solid #71717a;
-  border-bottom: 1.7px solid #71717a;
+  border-right: 1.7px solid var(--muted);
+  border-bottom: 1.7px solid var(--muted);
   transform: translateY(-65%) rotate(45deg);
   pointer-events: none;
 }
@@ -231,8 +232,8 @@
   margin: 2px 0 0;
   padding: 9px 12px;
   border-radius: 10px;
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--error-bg);
+  color: var(--error-text);
   font-size: 12.5px;
   font-weight: 500;
 }
@@ -240,7 +241,7 @@
 .modal-footer {
   margin-top: 26px;
   padding-top: 18px;
-  border-top: 1px solid #f1f1f5;
+  border-top: 1px solid var(--divider);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -249,7 +250,7 @@
 
 .required-note {
   font-size: 12px;
-  color: #8e8e93;
+  color: var(--text-placeholder);
 }
 
 .footer-actions {
@@ -274,22 +275,22 @@
 }
 
 .footer-btn.cancel {
-  background: #f1f1f4;
-  color: #18181b;
+  background: var(--control-bg);
+  color: var(--text);
 }
 
 .footer-btn.cancel:hover {
-  background: #e6e6eb;
+  background: var(--control-hover);
 }
 
 .footer-btn.submit {
-  background: #6342e8;
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(99, 66, 232, 0.25);
+  background: var(--brand);
+  color: var(--on-brand);
+  box-shadow: 0 4px 14px var(--brand-shadow);
 }
 
 .footer-btn.submit:hover {
-  background: #5535d8;
+  background: var(--brand-hover);
 }
 
 @keyframes modalEnter {

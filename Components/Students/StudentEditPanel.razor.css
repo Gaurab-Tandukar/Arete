@@ -1,8 +1,9 @@
 .edit-card {
-  background: #ffffff;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
   border-radius: 24px;
   padding: 24px;
-  box-shadow: 0 2px 14px rgba(15, 23, 42, 0.04);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -20,14 +21,14 @@
   margin: 0;
   font-size: 19px;
   font-weight: 700;
-  color: #18181b;
+  color: var(--text);
   letter-spacing: -0.015em;
 }
 
 .student-code {
   font-size: 12px;
   font-weight: 500;
-  color: #8e8e93;
+  color: var(--text-placeholder);
 }
 
 .profile-row {
@@ -46,12 +47,12 @@
 .profile-title {
   font-size: 13px;
   font-weight: 600;
-  color: #18181b;
+  color: var(--text);
 }
 
 .profile-hint {
   font-size: 11px;
-  color: #8e8e93;
+  color: var(--text-placeholder);
   margin-bottom: 6px;
 }
 
@@ -76,21 +77,21 @@
 }
 
 .pill-btn.lavender {
-  background: #ede9fe;
-  color: #6342e8;
+  background: var(--brand-soft);
+  color: var(--brand-text);
 }
 
 .pill-btn.lavender:hover {
-  background: #e2dbfe;
+  background: var(--brand-soft-hover);
 }
 
 .pill-btn.neutral {
-  background: #f1f1f4;
-  color: #3f3f46;
+  background: var(--control-bg);
+  color: var(--text-secondary);
 }
 
 .pill-btn.neutral:hover {
-  background: #e6e6eb;
+  background: var(--control-hover);
 }
 
 .edit-form {
@@ -116,7 +117,7 @@
 .field span {
   font-size: 12px;
   font-weight: 500;
-  color: #71717a;
+  color: var(--muted);
 }
 
 .field input,
@@ -126,9 +127,9 @@
   height: 40px;
   padding: 0 14px;
   border-radius: 12px;
-  border: 1.5px solid transparent;
-  background: #f3f3f6;
-  color: #18181b;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--input-bg);
+  color: var(--text);
   font-size: 13.5px;
   font-weight: 500;
   outline: none;
@@ -136,14 +137,14 @@
 }
 
 .field input::placeholder {
-  color: #a1a1aa;
+  color: var(--text-placeholder);
 }
 
 .field input:focus,
 .field select:focus {
-  background: #ffffff;
-  border-color: #7c5dfa;
-  box-shadow: 0 0 0 3px rgba(99, 66, 232, 0.12);
+  background: var(--input-focus);
+  border-color: var(--brand-focus);
+  box-shadow: 0 0 0 3px var(--brand-ring);
 }
 
 .select-wrap {
@@ -163,8 +164,8 @@
   top: 50%;
   width: 7px;
   height: 7px;
-  border-right: 1.7px solid #71717a;
-  border-bottom: 1.7px solid #71717a;
+  border-right: 1.7px solid var(--muted);
+  border-bottom: 1.7px solid var(--muted);
   transform: translateY(-65%) rotate(45deg);
   pointer-events: none;
 }
@@ -178,13 +179,13 @@
 }
 
 .feedback.error {
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--error-bg);
+  color: var(--error-text);
 }
 
 .feedback.success {
-  background: #f0fdf4;
-  color: #15803d;
+  background: var(--success-bg);
+  color: var(--success-text);
 }
 
 .form-footer {
@@ -211,37 +212,37 @@
 }
 
 .action-btn.primary {
-  background: #6342e8;
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(99, 66, 232, 0.25);
+  background: var(--brand);
+  color: var(--on-brand);
+  box-shadow: 0 4px 14px var(--brand-shadow);
 }
 
 .action-btn.primary:hover {
-  background: #5535d8;
+  background: var(--brand-hover);
 }
 
 .action-btn.secondary {
-  background: #f1f1f4;
-  color: #18181b;
+  background: var(--control-bg);
+  color: var(--text);
 }
 
 .action-btn.secondary:hover {
-  background: #e7e7ec;
+  background: var(--control-hover);
 }
 
 .divider {
   height: 1px;
-  background: #f0f0f4;
+  background: var(--divider);
   margin: 4px 0;
 }
 
 .action-btn.danger {
-  background: #fdecec;
-  color: #e11d48;
+  background: var(--danger-bg);
+  color: var(--danger-text);
 }
 
 .action-btn.danger:hover {
-  background: #fbdada;
+  background: var(--danger-bg-hover);
 }
 
 .empty-state {
@@ -252,15 +253,15 @@
   justify-content: center;
   text-align: center;
   padding: 32px 16px;
-  color: #71717a;
+  color: var(--muted);
 }
 
 .empty-icon {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: #f3f1fd;
-  color: #6342e8;
+  background: var(--brand-soft);
+  color: var(--brand-text);
   display: grid;
   place-items: center;
   margin-bottom: 14px;
@@ -275,7 +276,7 @@
   margin: 0 0 6px;
   font-size: 16px;
   font-weight: 700;
-  color: #18181b;
+  color: var(--text);
 }
 
 .empty-state p {

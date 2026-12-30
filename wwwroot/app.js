@@ -62,3 +62,30 @@ window.areteDialog = {
     }
   },
 };
+
+// js helper for theme change
+window.areteTheme = {
+    get() {
+        try {
+            return localStorage.getItem("color-scheme") || "system";
+        } catch {
+            return "system";
+        }
+    },
+    set(mode) {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        const isExplicit = mode === "light" || mode === "dark";
+
+        if (meta) {
+            meta.content = isExplicit ? mode : "light dark";
+        }
+
+        try {
+            if (isExplicit) {
+                localStorage.setItem("color-scheme", mode);
+            } else {
+                localStorage.removeItem("color-scheme");
+            }
+        } catch { }
+    },
+};

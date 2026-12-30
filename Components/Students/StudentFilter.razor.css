@@ -6,10 +6,10 @@
     width: min(300px, 85vw);
     padding: 16px;
     border-radius: 16px;
-    background: #fff;
-    border: 1px solid rgba(15, 23, 42, 0.06);
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
-    color: #18181b;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-lg);
+    color: var(--text);
     text-align: left;
     animation: menuPop 0.14s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
@@ -24,19 +24,21 @@
         margin: 0;
         font-size: 15px;
         font-weight: 650;
+        color: var(--text);
     }
 
 .clear-btn {
     border: 0;
     background: none;
-    color: #6342e8;
+    color: var(--brand-text);
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
 }
 
     .clear-btn:disabled {
-        color: #a1a1aa;
+        color: var(--muted);
+        opacity: 0.55;
         cursor: default;
     }
 
@@ -50,7 +52,7 @@ legend {
     margin-bottom: 8px;
     font-size: 12px;
     font-weight: 600;
-    color: #71717a;
+    color: var(--muted);
 }
 
 .segmented {
@@ -59,7 +61,8 @@ legend {
     gap: 2px;
     padding: 3px;
     border-radius: 12px;
-    background: #f4f4f7;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
 }
 
 .segment {
@@ -67,15 +70,21 @@ legend {
     border-radius: 9px;
     padding: 7px 0;
     background: transparent;
+    color: var(--text-secondary);
     font-size: 13px;
     cursor: pointer;
+    transition: color 0.14s ease, background-color 0.14s ease;
 }
 
+    .segment:hover:not(.selected) {
+        color: var(--text);
+    }
+
     .segment.selected {
-        background: #fff;
-        color: #6342e8;
+        background: var(--surface-segment);
+        color: var(--brand-text);
         font-weight: 600;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+        box-shadow: var(--shadow-segment);
     }
 
 .check-list {
@@ -90,19 +99,20 @@ legend {
     gap: 10px;
     padding: 7px 8px;
     border-radius: 10px;
+    color: var(--text);
     font-size: 13px;
     cursor: pointer;
 }
 
     .check-row:hover {
-        background: #f4f4f7;
+        background: var(--surface-hover);
     }
 
     .check-row input {
         width: 16px;
         height: 16px;
         margin: 0;
-        accent-color: #6342e8;
+        accent-color: var(--brand);
     }
 
 .chip-grid {
@@ -114,21 +124,27 @@ legend {
 .chip {
     height: 36px;
     border-radius: 10px;
-    border: 1px solid #e4e4e7;
-    background: #fff;
+    border: 1px solid var(--border);
+    background: var(--surface-chip);
+    color: var(--text);
     font-size: 13px;
     cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
+    .chip:hover:not(.selected) {
+        background: var(--surface-hover);
+    }
+
     .chip.selected {
-        border-color: #6342e8;
-        background: #efebfd;
-        color: #6342e8;
+        border-color: var(--brand-focus);
+        background: var(--brand-soft);
+        color: var(--brand-text);
         font-weight: 600;
     }
 
 button:focus-visible {
-    outline: 2px solid #6342e8;
+    outline: 2px solid var(--brand-focus);
     outline-offset: 2px;
 }
 
