@@ -4,7 +4,7 @@
 @inject StudentService Service
 
 <div class="students-page" @onkeydown="HandlePageKeyDown">
-    @if (openSortColumn is not null)
+    @if (openSortColumn is not null || isFilterOpen)
     {
         <div class="menu-backdrop" @onclick="CloseSortMenu" aria-hidden="true"></div>
     }
@@ -30,12 +30,22 @@
                 <input type="search"
                        class="search-input"
                        placeholder="Search by name, student ID or programme"
-                       aria-label="Search by name, student ID or programme" />
-                <button type="button" class="filter-icon-btn" aria-label="Filter options">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                        <path d="M4 6h16M7 12h10M10 18h4" />
-                    </svg>
-                </button>
+                       aria-label="Search by name, student ID or programme"
+                       @bind="searchQuery"
+                       @bind:event="oninput" />
+                <div class="filter-anchor">
+                    <button type="button" class="filter-icon-btn" aria-label="Filter options"
+                            aria-expanded="@(isFilterOpen ? "true" : "false")" @onclick="ToggleFilterMenu">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <path d="M4 6h16M7 12h10M10 18h4" />
+                        </svg>
+                        @if (filters.Count > 0)
+                        {
+                            <span class="filter-badge">@filters.Count</span>
+                        }
+                    </button>
+                    <StudentFilter IsOpen="isFilterOpen" Criteria="filters" OnChanged="() => displayPage = 1" />
+                </div>
             </div>
 
             <div class="table-card">
@@ -43,74 +53,27 @@
                     <table class="students-table">
                         <thead>
                             <tr>
-                                <th>
-                                    <div class="th-menu-anchor">
-                                        <button type="button"
-                                                class="th-sort-btn @(IsColumnActive("student") ? "active" : "")"
-                                                aria-haspopup="menu"
-                                                aria-expanded="@(openSortColumn == "student")"
-                                                @onclick='() => ToggleSortMenu("student")'>
-                                            <span>STUDENT</span>
-                                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <path d="M4.5 6.5L8 10l3.5-3.5" />
-                                            </svg>
-                                        </button>
-                                        <StudentSortMenu IsOpen='@(openSortColumn == "student")'
-                                                         SelectedDirection="@GetColumnDirection("student")"
-                                                         OnSelect='dir => SelectSortDirection("student", dir)' />
-                                    </div>
-                                </th>
-                                <th>
-                                    <div class="th-menu-anchor">
-                                        <button type="button"
-                                                class="th-sort-btn @(IsColumnActive("id") ? "active" : "")"
-                                                aria-haspopup="menu"
-                                                aria-expanded="@(openSortColumn == "id")"
-                                                @onclick='() => ToggleSortMenu("id")'>
-                                            <span>STUDENT ID</span>
-                                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <path d="M4.5 6.5L8 10l3.5-3.5" />
-                                            </svg>
-                                        </button>
-                                        <StudentSortMenu IsOpen='@(openSortColumn == "id")'
-                                                         SelectedDirection="@GetColumnDirection("id")"
-                                                         OnSelect='dir => SelectSortDirection("id", dir)' />
-                                    </div>
-                                </th>
-                                <th>
-                                    <div class="th-menu-anchor">
-                                        <button type="button"
-                                                class="th-sort-btn @(IsColumnActive("programme") ? "active" : "")"
-                                                aria-haspopup="menu"
-                                                aria-expanded="@(openSortColumn == "programme")"
-                                                @onclick='() => ToggleSortMenu("programme")'>
-                                            <span>PROGRAMME</span>
-                                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <path d="M4.5 6.5L8 10l3.5-3.5" />
-                                            </svg>
-                                        </button>
-                                        <StudentSortMenu IsOpen='@(openSortColumn == "programme")'
-                                                         SelectedDirection="@GetColumnDirection("programme")"
-                                                         OnSelect='dir => SelectSortDirection("programme", dir)' />
-                                    </div>
-                                </th>
-                                <th>
-                                    <div class="th-menu-anchor">
-                                        <button type="button"
-                                                class="th-sort-btn @(IsColumnActive("semester") ? "active" : "")"
-                                                aria-haspopup="menu"
-                                                aria-expanded="@(openSortColumn == "semester")"
-                                                @onclick='() => ToggleSortMenu("semester")'>
-                                            <span>SEMESTER</span>
-                                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <path d="M4.5 6.5L8 10l3.5-3.5" />
-                                            </svg>
-                                        </button>
-                                        <StudentSortMenu IsOpen='@(openSortColumn == "semester")'
-                                                         SelectedDirection="@GetColumnDirection("semester")"
-                                                         OnSelect='dir => SelectSortDirection("semester", dir)' />
-                                    </div>
-                                </th>
+                                @foreach (var column in columns)
+                                {
+                                    var key = column.Key;
+                                    <th>
+                                        <div class="th-menu-anchor">
+                                            <button type="button"
+                                                    class="th-sort-btn @(IsColumnActive(key) ? "active" : "")"
+                                                    aria-haspopup="menu"
+                                                    aria-expanded="@(openSortColumn == key ? "true" : "false")"
+                                                    @onclick="() => ToggleSortMenu(key)">
+                                                <span>@column.Label</span>
+                                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M4.5 6.5L8 10l3.5-3.5" />
+                                                </svg>
+                                            </button>
+                                            <StudentSortMenu IsOpen="@(openSortColumn == key)"
+                                                             SelectedDirection="@GetColumnDirection(key)"
+                                                             OnSelect="dir => SelectSortDirection(key, dir)" />
+                                        </div>
+                                    </th>
+                                }
                                 <th>
                                     <span class="th-label">ACTIONS</span>
                                 </th>
@@ -118,6 +81,9 @@
                         </thead>
 
                         <tbody>
+                            @{
+                                var visible = FilteredStudents;
+                            }
                             @if (students.Count == 0)
                             {
                                 <tr>
@@ -126,9 +92,15 @@
                                     </td>
                                 </tr>
                             }
+                            else if (visible.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="5" class="table-empty">No students match your search or filters.</td>
+                                </tr>
+                            }
                             else
                             {
-                                @foreach (var student in students)
+                                @foreach (var student in visible)
                                 {
                                     var isSelected = selectedStudent?.StudentID == student.StudentID;
                                     <tr @key="student.StudentID"
@@ -150,7 +122,7 @@
                                             <div class="status-cell">
                                                 <button type="button"
                                                         role="switch"
-                                                        aria-checked="@student.IsActive"
+                                                        aria-checked="@(student.IsActive ? "true" : "false")"
                                                         aria-label="@($"Toggle active status for {student.FirstName} {student.LastName}")"
                                                         class="status-toggle @(student.IsActive ? "on" : "")"
                                                         @onclick="() => ToggleActive(student)"
@@ -171,9 +143,9 @@
 
                 <div class="table-footer">
                     <span class="showing-text">
-                        @(students.Count == 0
+                        @(visible.Count == 0
                             ? "Showing 0 students"
-                            : $"Showing 1–{students.Count} of {students.Count} students")
+                            : $"Showing 1–{visible.Count} of {students.Count} students")
                     </span>
 
                     <nav class="pagination" aria-label="Pagination">
@@ -219,12 +191,23 @@
 </div>
 
 @code {
+    readonly (string Key, string Label)[] columns =
+    {
+        ("student", "STUDENT"),
+        ("id", "STUDENT ID"),
+        ("programme", "PROGRAMME"),
+        ("semester", "SEMESTER")
+    };
+
+    readonly StudentFilterCriteria filters = new();
+    bool isFilterOpen;
     AddStudentModal? addModal;
     List<StudentModel> students = new();
     StudentModel? selectedStudent;
     StudentModel editForm = new();
     string editError = "";
     string editStatus = "";
+    string searchQuery = "";
 
     string? openSortColumn;
     string activeSortColumn = "student";
@@ -238,13 +221,50 @@
 
     int displayPage = 1;
 
+    // Search, then filter, then sort
+    List<StudentModel> FilteredStudents
+    {
+        get
+        {
+            var term = searchQuery.Trim();
+
+            bool Has(string value) => value.Contains(term, StringComparison.OrdinalIgnoreCase);
+
+            var matches = students.Where(s =>
+                filters.Matches(s) &&
+                (Has($"{s.FirstName} {s.LastName}") ||
+                 Has(StudentService.FormatStudentId(s.StudentID)) ||
+                 Has(s.Programme)));
+
+            Func<StudentModel, object> key = activeSortColumn switch
+            {
+                "id" => s => s.StudentID,
+                "programme" => s => s.Programme,
+                "semester" => s => s.Semester,
+                _ => s => $"{s.FirstName} {s.LastName}"
+            };
+
+            return (sortDirections[activeSortColumn] == "desc"
+                    ? matches.OrderByDescending(key)
+                    : matches.OrderBy(key))
+                .ToList();
+        }
+    }
+
     protected override void OnInitialized()
     {
         RefreshStudents();
-        if (students.Count > 0)
+        var first = FilteredStudents.FirstOrDefault();
+        if (first is not null)
         {
-            SelectStudent(students[0]);
+            SelectStudent(first);
         }
+    }
+
+    void ToggleFilterMenu()
+    {
+        isFilterOpen = !isFilterOpen;
+        openSortColumn = null;
     }
 
     void RefreshStudents()
@@ -325,11 +345,13 @@
     {
         if (selectedStudent is null) return;
 
-        int previousIndex = students.FindIndex(s => s.StudentID == selectedStudent.StudentID);
+        // Pick the neighbour from the list as it is shown on screen
+        int previousIndex = FilteredStudents.FindIndex(s => s.StudentID == selectedStudent.StudentID);
         Service.RemoveStudent(selectedStudent.StudentID);
         RefreshStudents();
 
-        if (students.Count == 0)
+        var remaining = FilteredStudents;
+        if (remaining.Count == 0)
         {
             selectedStudent = null;
             editForm = new();
@@ -338,8 +360,7 @@
             return;
         }
 
-        int nextIndex = Math.Clamp(previousIndex, 0, students.Count - 1);
-        SelectStudent(students[nextIndex]);
+        SelectStudent(remaining[Math.Clamp(previousIndex, 0, remaining.Count - 1)]);
     }
 
     async Task OpenAddModal()
@@ -360,12 +381,14 @@
 
     void ToggleSortMenu(string column)
     {
+        isFilterOpen = false;
         openSortColumn = openSortColumn == column ? null : column;
     }
 
     void CloseSortMenu()
     {
         openSortColumn = null;
+        isFilterOpen = false;
     }
 
     void SelectSortDirection(string column, string direction)
@@ -388,10 +411,7 @@
 
     void HandlePageKeyDown(KeyboardEventArgs e)
     {
-        if (e.Key == "Escape" && openSortColumn is not null)
-        {
-            openSortColumn = null;
-        }
+        if (e.Key == "Escape") CloseSortMenu();
     }
 
     static StudentModel CloneStudent(StudentModel s) => new()
