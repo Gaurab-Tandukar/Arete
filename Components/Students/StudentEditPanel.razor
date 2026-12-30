@@ -1,0 +1,129 @@
+@using Arete.Constants
+@using Arete.Services
+
+<aside class="edit-card" aria-label="Edit student">
+    @if (SelectedStudent is null)
+    {
+        <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M19 8v6M22 11h-6" />
+                </svg>
+            </div>
+            <h2>No student selected</h2>
+            <p>Select a student from the table to view or update their details.</p>
+        </div>
+    }
+    else
+    {
+        <div class="edit-header">
+            <h2>Edit student</h2>
+            <span class="student-code">@StudentService.FormatStudentId(SelectedStudent.StudentID)</span>
+        </div>
+
+        <div class="profile-row">
+            <StudentAvatar FirstName="@Form.FirstName" LastName="@Form.LastName" IsHighlighted="true" Size="lg" />
+            <div class="profile-meta">
+                <span class="profile-title">Profile image</span>
+                <span class="profile-hint">JPG or PNG, up to 2 MB</span>
+                <div class="profile-actions">
+                    <button type="button" class="pill-btn lavender">Upload</button>
+                    <button type="button" class="pill-btn neutral">Remove</button>
+                </div>
+            </div>
+        </div>
+
+        <form class="edit-form" @onsubmit="HandleSave">
+            <div class="field-grid two-col">
+                <label class="field">
+                    <span>First name</span>
+                    <input type="text" @bind="Form.FirstName" placeholder="First name" />
+                </label>
+                <label class="field">
+                    <span>Last name</span>
+                    <input type="text" @bind="Form.LastName" placeholder="Last name" />
+                </label>
+            </div>
+
+            <label class="field">
+                <span>Email</span>
+                <input type="email" @bind="Form.Email" placeholder="name@example.com" />
+            </label>
+
+            <label class="field">
+                <span>Phone</span>
+                <input type="tel" @bind="Form.PhoneNumber" placeholder="98XXXXXXXX" />
+            </label>
+
+            <label class="field">
+                <span>Programme</span>
+                <div class="select-wrap">
+                    <select @bind="Form.Programme">
+                        <option value="">Select programme</option>
+                        @foreach (var p in Programmes.All)
+                        {
+                            <option value="@p">@p</option>
+                        }
+                    </select>
+                </div>
+            </label>
+
+            <div class="field-grid two-col">
+                <label class="field">
+                    <span>Semester</span>
+                    <div class="select-wrap">
+                        <select @bind="Form.Semester">
+                            <option value="">Select</option>
+                            @foreach (var s in Semesters.All)
+                            {
+                                <option value="@s">@s</option>
+                            }
+                        </select>
+                    </div>
+                </label>
+                <label class="field">
+                    <span>Class</span>
+                    <div class="select-wrap">
+                        <select @bind="Form.Class">
+                            <option value="">Select</option>
+                            @foreach (var c in Classes.All)
+                            {
+                                <option value="@c">@c</option>
+                            }
+                        </select>
+                    </div>
+                </label>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+            {
+                <p class="feedback error" role="alert">@ErrorMessage</p>
+            }
+            else if (!string.IsNullOrWhiteSpace(StatusMessage))
+            {
+                <p class="feedback success" role="status">@StatusMessage</p>
+            }
+
+            <div class="form-footer">
+                <button type="submit" class="action-btn primary">Save changes</button>
+                <button type="button" class="action-btn secondary" @onclick="OnCancel">Cancel</button>
+                <div class="divider" aria-hidden="true"></div>
+                <button type="button" class="action-btn danger" @onclick="OnDelete">Delete student</button>
+            </div>
+        </form>
+    }
+</aside>
+
+@code {
+    [Parameter] public StudentModel? SelectedStudent { get; set; }
+    [Parameter, EditorRequired] public StudentModel Form { get; set; } = new();
+    [Parameter] public string ErrorMessage { get; set; } = "";
+    [Parameter] public string StatusMessage { get; set; } = "";
+    [Parameter] public EventCallback OnSave { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public EventCallback OnDelete { get; set; }
+
+    Task HandleSave() => OnSave.InvokeAsync();
+}

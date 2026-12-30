@@ -1,0 +1,23 @@
+@if (IsOpen)
+{
+    <div class="sort-menu" role="menu" aria-label="Sort options" @onclick:stopPropagation="true">
+        <button type="button"
+                role="menuitem"
+                class="sort-option @(SelectedDirection == "asc" ? "selected" : "")"
+                @onclick='() => OnSelect.InvokeAsync("asc")'>
+            Ascending (A–Z)
+        </button>
+        <button type="button"
+                role="menuitem"
+                class="sort-option @(SelectedDirection == "desc" ? "selected" : "")"
+                @onclick='() => OnSelect.InvokeAsync("desc")'>
+            Descending (Z–A)
+        </button>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public string SelectedDirection { get; set; } = "asc";
+    [Parameter] public EventCallback<string> OnSelect { get; set; }
+}

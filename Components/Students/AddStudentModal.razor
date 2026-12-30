@@ -1,0 +1,194 @@
+@using Arete.Constants
+@using Arete.Services
+@implements IDisposable
+@inject IJSRuntime JS
+
+<dialog @ref="dialogRef" class="student-dialog" aria-labelledby="add-student-title" closedby="any">
+    <div class="modal-card">
+        <div class="modal-header">
+            <div>
+                <h1 id="add-student-title">Add a new student</h1>
+                <p class="modal-subtitle">Student ID @StudentService.FormatStudentId(NextStudentId) is created automatically</p>
+            </div>
+            <button type="button" class="close-btn" aria-label="Close modal" @onclick="CloseAsync">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <form class="modal-form" @onsubmit="HandleRegister">
+            <div class="modal-body">
+                <div class="photo-pane">
+                    <div class="photo-drop" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M12 5v14M5 12h14" />
+                        </svg>
+                    </div>
+                    <span class="photo-title">Profile image</span>
+                    <span class="photo-hint">JPG or PNG, up to 2 MB</span>
+                    <button type="button" class="upload-pill">Upload photo</button>
+                </div>
+
+                <div class="vertical-divider" aria-hidden="true"></div>
+
+                <div class="fields-pane">
+                    <div class="field-grid two-col">
+                        <label class="field">
+                            <span>First name <em aria-hidden="true">*</em></span>
+                            <input type="text" autofocus @bind="draft.FirstName" placeholder="Enter first name" />
+                        </label>
+                        <label class="field">
+                            <span>Last name <em aria-hidden="true">*</em></span>
+                            <input type="text" @bind="draft.LastName" placeholder="Enter last name" />
+                        </label>
+                    </div>
+
+                    <div class="field-grid two-col">
+                        <label class="field">
+                            <span>Email <em aria-hidden="true">*</em></span>
+                            <input type="email" @bind="draft.Email" placeholder="name@example.com" />
+                        </label>
+                        <label class="field">
+                            <span>Phone</span>
+                            <input type="tel" @bind="draft.PhoneNumber" placeholder="Enter phone number" />
+                        </label>
+                    </div>
+
+                    <label class="field">
+                        <span>Programme <em aria-hidden="true">*</em></span>
+                        <div class="select-wrap">
+                            <select @bind="draft.Programme">
+                                <option value="">Select programme</option>
+                                @foreach (var p in Programmes.All)
+                                {
+                                    <option value="@p">@p</option>
+                                }
+                            </select>
+                        </div>
+                    </label>
+
+                    <div class="field-grid two-col">
+                        <label class="field">
+                            <span>Semester <em aria-hidden="true">*</em></span>
+                            <div class="select-wrap">
+                                <select @bind="draft.Semester">
+                                    <option value="">Select semester</option>
+                                    @foreach (var s in Semesters.All)
+                                    {
+                                        <option value="@s">@s</option>
+                                    }
+                                </select>
+                            </div>
+                        </label>
+                        <label class="field">
+                            <span>Class</span>
+                            <div class="select-wrap">
+                                <select @bind="draft.Class">
+                                    <option value="">Select class</option>
+                                    @foreach (var c in Classes.All)
+                                    {
+                                        <option value="@c">@c</option>
+                                    }
+                                </select>
+                            </div>
+                        </label>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(errorMessage))
+                    {
+                        <p class="modal-error" role="alert">@errorMessage</p>
+                    }
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <span class="required-note">* Required</span>
+                <div class="footer-actions">
+                    <button type="button" class="footer-btn cancel" @onclick="CloseAsync">Cancel</button>
+                    <button type="submit" class="footer-btn submit">Register student</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+@code {
+    [Parameter] public int NextStudentId { get; set; }
+    [Parameter] public EventCallback<StudentModel> OnRegister { get; set; }
+
+    ElementReference dialogRef;
+    DotNetObjectReference<AddStudentModal>? selfRef;
+    StudentModel draft = new();
+    string errorMessage = "";
+
+    public async Task OpenAsync()
+    {
+        draft = new StudentModel { IsActive = true };
+        errorMessage = "";
+        selfRef ??= DotNetObjectReference.Create(this);
+        StateHasChanged();
+        await SafeInvokeDialogAsync("areteDialog.open", dialogRef, selfRef);
+    }
+
+    public async Task CloseAsync()
+    {
+        errorMessage = "";
+        await SafeInvokeDialogAsync("areteDialog.close", dialogRef);
+    }
+
+    async Task SafeInvokeDialogAsync(string identifier, params object?[] args)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync(identifier, args);
+        }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+        catch (TaskCanceledException) { }
+    }
+
+    [JSInvokable]
+    public void OnNativeDialogClosed()
+    {
+        errorMessage = "";
+        StateHasChanged();
+    }
+
+    async Task HandleRegister()
+    {
+        if (string.IsNullOrWhiteSpace(draft.FirstName) ||
+            string.IsNullOrWhiteSpace(draft.LastName) ||
+            string.IsNullOrWhiteSpace(draft.Email) ||
+            string.IsNullOrWhiteSpace(draft.Programme) ||
+            string.IsNullOrWhiteSpace(draft.Semester))
+        {
+            errorMessage = "Please fill in all required fields marked with *.";
+            return;
+        }
+
+        var created = new StudentModel
+        {
+            StudentID = NextStudentId,
+            FirstName = draft.FirstName.Trim(),
+            LastName = draft.LastName.Trim(),
+            Email = draft.Email.Trim(),
+            PhoneNumber = draft.PhoneNumber.Trim(),
+            Programme = draft.Programme,
+            Semester = draft.Semester,
+            Class = draft.Class,
+            DateOfBirth = draft.DateOfBirth == default ? new DateTime(2005, 1, 1) : draft.DateOfBirth,
+            Address = draft.Address.Trim(),
+            IsActive = true
+        };
+
+        await CloseAsync();
+        await OnRegister.InvokeAsync(created);
+    }
+
+    public void Dispose()
+    {
+        selfRef?.Dispose();
+        selfRef = null;
+    }
+}

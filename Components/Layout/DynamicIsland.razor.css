@@ -1,5 +1,5 @@
 .island {
-  --island: #121212;
+  --island: var(--island-bg);
   position: fixed;
   top: 0;
   left: 50%;
@@ -119,11 +119,6 @@
   opacity: 1;
 }
 
-@media (prefers-color-scheme: dark) {
-  .island {
-    --island: #2a2a34;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .shape {
     transition: none;

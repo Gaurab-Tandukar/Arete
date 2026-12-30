@@ -1,4 +1,6 @@
-﻿namespace Arete.Models;
+﻿using Arete.Constants;
+
+namespace Arete.Models;
 
 public class StudentModel
 {
@@ -10,4 +12,7 @@ public class StudentModel
     public DateTime DateOfBirth { get; set; }
     public string Address { get; set; } = "";
     public bool IsActive { get; set; }
+    public string Programme { get; set; } = "";
+    public string Semester { get; set; } = "";
+    public string Class { get; set; } = "";
 }

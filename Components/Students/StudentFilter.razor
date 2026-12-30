@@ -1,0 +1,88 @@
+﻿@using Arete.Constants
+@using Arete.Models
+
+@if (IsOpen)
+{
+    <div class="filter-menu" role="dialog" aria-label="Filter students">
+        <div class="filter-head">
+            <h2>Filters</h2>
+            <button type="button" class="clear-btn" disabled="@(Criteria.Count == 0)" @onclick="ClearAll">
+                Clear all
+            </button>
+        </div>
+
+        <fieldset>
+            <legend>Status</legend>
+            <div class="segmented">
+                @foreach (var option in statusOptions)
+                {
+                    <button type="button"
+                            class="segment @(Criteria.IsActive == option.Value ? "selected" : "")"
+                            aria-pressed="@(Criteria.IsActive == option.Value ? "true" : "false")"
+                            @onclick="() => SetStatus(option.Value)">
+                        @option.Label
+                    </button>
+                }
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Programme</legend>
+            <div class="check-list">
+                @foreach (var programme in Programmes.All)
+                {
+                    <label class="check-row">
+                        <input type="checkbox"
+                               checked="@Criteria.SelectedProgrammes.Contains(programme)"
+                               @onchange="() => Toggle(Criteria.SelectedProgrammes, programme)" />
+                        <span>@programme.Replace("BSc (Hons) ", "")</span>
+                    </label>
+                }
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Semester</legend>
+            <div class="chip-grid">
+                @foreach (var semester in Semesters.All)
+                {
+                    var selected = Criteria.SelectedSemesters.Contains(semester);
+                    <button type="button"
+                            class="chip @(selected ? "selected" : "")"
+                            aria-label="@semester"
+                            aria-pressed="@(selected ? "true" : "false")"
+                            @onclick="() => Toggle(Criteria.SelectedSemesters, semester)">
+                        @semester.Replace("Semester ", "")
+                    </button>
+                }
+            </div>
+        </fieldset>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter, EditorRequired] public StudentFilterCriteria Criteria { get; set; } = default!;
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    readonly (string Label, bool? Value)[] statusOptions =
+        { ("All", null), ("Active", true), ("Inactive", false) };
+
+    Task SetStatus(bool? value)
+    {
+        Criteria.IsActive = value;
+        return OnChanged.InvokeAsync();
+    }
+
+    Task Toggle(HashSet<string> set, string value)
+    {
+        if (!set.Remove(value)) set.Add(value);
+        return OnChanged.InvokeAsync();
+    }
+
+    Task ClearAll()
+    {
+        Criteria.Clear();
+        return OnChanged.InvokeAsync();
+    }
+}

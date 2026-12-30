@@ -1,0 +1,48 @@
+﻿@page "/settings"
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<section class="theme-setting">
+    <p>Appearance</p>
+    <div class="theme-options" role="group" aria-label="Theme">
+        @foreach (var option in themeOptions)
+        {
+            <button type="button"
+                    class="theme-btn @(theme == option.Value ? "selected" : "")"
+                    aria-pressed="@(theme == option.Value ? "true" : "false")"
+                    @onclick="() => SetTheme(option.Value)">
+                @option.Label
+            </button>
+        }
+    </div>
+</section>
+
+<button type="button" class="btn btn-danger" @onclick="Logout">Logout</button>
+
+@code {
+    string theme = "system";
+
+    readonly (string Label, string Value)[] themeOptions =
+    {
+        ("System", "system"),
+        ("Light", "light"),
+        ("Dark", "dark")
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            theme = await JS.InvokeAsync<string>("areteTheme.get");
+            StateHasChanged();
+        }
+    }
+
+    async Task SetTheme(string mode)
+    {
+        theme = mode;
+        await JS.InvokeVoidAsync("areteTheme.set", mode);
+    }
+
+    void Logout() => Nav.NavigateTo("/login", replace: true);
+}

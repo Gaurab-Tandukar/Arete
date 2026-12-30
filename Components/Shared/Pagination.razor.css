@@ -1,0 +1,66 @@
+﻿.table-footer {
+    margin-top: auto;
+    padding: 18px 14px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.showing-text {
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+.pagination {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.page-btn {
+    min-width: 30px;
+    height: 30px;
+    padding: 0 6px;
+    border-radius: 999px;
+    border: 0;
+    background: var(--control-bg);
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.page-ellipsis {
+    min-width: 24px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    user-select: none;
+}
+
+    .page-btn:hover {
+        background: var(--control-hover);
+    }
+
+    .page-btn.active {
+        background: var(--brand);
+        color: var(--on-brand);
+    }
+
+    .page-btn:disabled {
+        opacity: 0.4;
+        cursor: default;
+    }
+
+        .page-btn:disabled:hover {
+            background: var(--control-bg);
+        }
