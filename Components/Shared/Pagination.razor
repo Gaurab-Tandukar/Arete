@@ -1,0 +1,124 @@
+﻿@typeparam TItem
+@ChildContent(PageItems)
+
+<div class="table-footer">
+    <span class="showing-text">
+        @(Items.Count == 0
+            ? $"Showing 0 {ItemLabel}"
+            : $"Showing {StartIndex}–{EndIndex} of {Items.Count} {ItemLabel}")
+    </span>
+
+    <nav class="pagination" aria-label="Pagination">
+        <button type="button"
+                class="page-btn"
+                aria-label="Previous page"
+                disabled="@(Page <= 1)"
+                @onclick="() => SetPage(Page - 1)">
+            ‹
+        </button>
+
+        @foreach (var item in VisiblePages)
+        {
+            if (item is int target)
+            {
+                <button type="button"
+                        class="page-btn @(Page == target ? "active" : "")"
+                        aria-current="@(Page == target ? "page" : null)"
+                        @onclick="() => SetPage(target)">
+                    @target
+                </button>
+            }
+            else
+            {
+                <span class="page-ellipsis" aria-hidden="true">…</span>
+            }
+        }
+
+        <button type="button"
+                class="page-btn"
+                aria-label="Next page"
+                disabled="@(Page >= TotalPages)"
+                @onclick="() => SetPage(Page + 1)">
+            ›
+        </button>
+    </nav>
+</div>
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<TItem> Items { get; set; } = [];
+    [Parameter] public int PageSize { get; set; } = 10;
+    [Parameter] public string ItemLabel { get; set; } = "items";
+    [Parameter, EditorRequired] public RenderFragment<IReadOnlyList<TItem>> ChildContent { get; set; } = default!;
+
+    // Two-way bindable Page so a parent can reset to 1 when filters/search change
+    [Parameter] public int Page { get; set; } = 1;
+    [Parameter] public EventCallback<int> PageChanged { get; set; }
+
+    int SafePageSize => Math.Max(1, PageSize);
+    int TotalPages => Math.Max(1, (int)Math.Ceiling(Items.Count / (double)SafePageSize));
+
+    int StartIndex => Items.Count == 0 ? 0 : (Page - 1) * SafePageSize + 1;
+    int EndIndex => Math.Min(Page * SafePageSize, Items.Count);
+
+    IReadOnlyList<TItem> PageItems =>
+        Items.Skip((Page - 1) * SafePageSize).Take(SafePageSize).ToList();
+
+    IEnumerable<int?> VisiblePages
+    {
+        get
+        {
+            if (TotalPages <= 7)
+            {
+                for (int i = 1; i <= TotalPages; i++)
+                    yield return i;
+                yield break;
+            }
+
+            // Show 1 ... [middle 3 pages] ... TotalPages, collapsing 1-page gaps
+            int start = Math.Max(2, Math.Min(Page - 1, TotalPages - 2));
+            int end = Math.Min(TotalPages - 1, Math.Max(Page + 1, 3));
+
+            yield return 1;
+
+            if (start > 3)
+            {
+                yield return null;
+            }
+            else
+            {
+                for (int i = 2; i < start; i++)
+                    yield return i;
+            }
+
+            for (int i = start; i <= end; i++)
+                yield return i;
+
+            if (end < TotalPages - 2)
+            {
+                yield return null;
+            }
+            else
+            {
+                for (int i = end + 1; i < TotalPages; i++)
+                    yield return i;
+            }
+
+            yield return TotalPages;
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        // If search/filtering shrinks the list, clamp Page so you aren't stuck on an empty page
+        var clamped = Math.Clamp(Page, 1, TotalPages);
+        if (clamped != Page)
+        {
+            Page = clamped;
+        }
+    }
+
+    Task SetPage(int target)
+    {
+        Page = Math.Clamp(target, 1, TotalPages);
+        return PageChanged.InvokeAsync(Page);
+    }
+}
