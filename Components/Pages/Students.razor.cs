@@ -1,6 +1,7 @@
 ﻿using Arete.Components.Students;
 using Arete.Models;
-using Arete.Services;
+using Arete.Services.Implementation;
+using Arete.Services.Interfaces;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 
@@ -8,7 +9,7 @@ namespace Arete.Components.Pages;
 
 public partial class Students
 {
-    [Inject] private StudentService Service { get; set; } = default!;
+    [Inject] private IStudentService Service { get; set; } = default!;
 
     private readonly (string Key, string Label)[] columns =
     {
